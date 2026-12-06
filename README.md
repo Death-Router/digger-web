@@ -1,12 +1,15 @@
-# Digger — web remaster
+# Digger — HD edition
 
 A faithful JavaScript port of **Digger**, the 1983 arcade game by Windmill
 Software Inc. The original was written for the IBM PC with CGA graphics; this
-version runs in any modern browser, keeps the original 1:1 game logic, timing,
-and collision rules intact, and renders the game in **Full HD (1920×1080, 16:9)
-32-bit RGBA color** with procedural soil strata, 3D beveled tunnels, faceted
-emeralds, and shaded vector sprites, plus gamepad support, speed and volume
-controls, and persistent high scores.
+edition keeps the original 1:1 game logic, timing and collision rules, and
+renders the game in **Full HD (1920×1080, 16:9) 32-bit RGBA colour** with
+procedural soil strata, 3D beveled tunnels, faceted emeralds and shaded vector
+sprites. Gamepad support, speed and volume controls and persistent high scores
+are included.
+
+> Want the 1983 look? The **`classic-cga`** branch renders the same game with
+> the original 320×200 CGA sprites and palettes.
 
 ![Gameplay](docs/screenshot.png)
 
