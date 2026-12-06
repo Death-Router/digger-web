@@ -179,6 +179,7 @@
       <button id="btn-pause" title="Pause">⏸</button>
       <button id="btn-restart" title="Restart">↺</button>
       <button id="btn-help" title="Help">?</button>
+      <button id="btn-clearscores" title="Clear high scores">🗑</button>
     </div>
   </div>
   <div id="hint">Digger © 1983 Windmill Software — remastered web port. Press any key to start. &nbsp;·&nbsp; <kbd>C</kbd> cycles colour scheme.</div>
@@ -5708,6 +5709,18 @@ class Scores {
     } catch (e) { /* ignore */ }
   }
 
+  /** Wipe the stored high-score table and reset the in-memory copy. */
+  clearHighscores() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    for (let i = 1; i <= 10; i++) {
+      this.scoreinit[i] = '...';
+      this.scorehigh[i + 1] = 0;
+    }
+    this.scorehigh[11] = 0;
+    this.scoreinit[0] = '...';
+    this.scoret = 0;
+  }
+
   addscore(score) {
     if (this.dig.Main.getcplayer() === 0) {
       this.score1 += score;
@@ -7033,6 +7046,7 @@ function initUI() {
   document.getElementById('btn-mute').addEventListener('click', () => toggleMute());
   document.getElementById('btn-help').addEventListener('click', () => toggleHelp());
   document.getElementById('btn-pal').addEventListener('click', () => cyclePalette(1));
+  document.getElementById('btn-clearscores').addEventListener('click', () => clearHighScores());
 
   document.getElementById('speed').addEventListener('input', (e) => {
     settings.speed = parseFloat(e.target.value);
@@ -7090,6 +7104,23 @@ function restart() {
 function toggleHelp() {
   const p = document.getElementById('help-panel');
   p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+}
+
+// Wipe the high-score table (asks first, since this cannot be undone).
+function clearHighScores() {
+  const ok = (typeof window !== 'undefined' && window.confirm)
+    ? window.confirm('Clear the high-score table?\n\nThis cannot be undone.')
+    : true;
+  if (!ok) return;
+  game.Scores.clearHighscores();
+  // Refresh whatever is on screen so the cleared table is visible right away.
+  if (game._state === 'title') {
+    game.Main.main();
+  } else {
+    game.Pc.gclear();
+    game.Scores.showtable();
+    game.newframe();
+  }
 }
 
 // ---- game loop ----

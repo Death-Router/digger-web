@@ -202,6 +202,7 @@ function initUI() {
   document.getElementById('btn-mute').addEventListener('click', () => toggleMute());
   document.getElementById('btn-help').addEventListener('click', () => toggleHelp());
   document.getElementById('btn-pal').addEventListener('click', () => cyclePalette(1));
+  document.getElementById('btn-clearscores').addEventListener('click', () => clearHighScores());
 
   document.getElementById('speed').addEventListener('input', (e) => {
     settings.speed = parseFloat(e.target.value);
@@ -259,6 +260,23 @@ function restart() {
 function toggleHelp() {
   const p = document.getElementById('help-panel');
   p.style.display = (p.style.display === 'none') ? 'block' : 'none';
+}
+
+// Wipe the high-score table (asks first, since this cannot be undone).
+function clearHighScores() {
+  const ok = (typeof window !== 'undefined' && window.confirm)
+    ? window.confirm('Clear the high-score table?\n\nThis cannot be undone.')
+    : true;
+  if (!ok) return;
+  game.Scores.clearHighscores();
+  // Refresh whatever is on screen so the cleared table is visible right away.
+  if (game._state === 'title') {
+    game.Main.main();
+  } else {
+    game.Pc.gclear();
+    game.Scores.showtable();
+    game.newframe();
+  }
 }
 
 // ---- game loop ----

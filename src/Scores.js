@@ -45,6 +45,18 @@ export class Scores {
     } catch (e) { /* ignore */ }
   }
 
+  /** Wipe the stored high-score table and reset the in-memory copy. */
+  clearHighscores() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    for (let i = 1; i <= 10; i++) {
+      this.scoreinit[i] = '...';
+      this.scorehigh[i + 1] = 0;
+    }
+    this.scorehigh[11] = 0;
+    this.scoreinit[0] = '...';
+    this.scoret = 0;
+  }
+
   addscore(score) {
     if (this.dig.Main.getcplayer() === 0) {
       this.score1 += score;
