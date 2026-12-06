@@ -5779,19 +5779,21 @@ class Scores {
 
   // Draw the initial-entry prompt and arm the asynchronous entry state.
   getinitials() {
+    // Reset the entry state FIRST, so the first render starts from an empty
+    // three-slot prompt and never shows a leftover letter from an earlier game.
+    this.dig._initPos = 0;
+    this.dig._initChars = [' ', ' ', ' '];
+
     this.dig.Pc.gclear();
     this.drawscores();
     this.dig.Drawing.outtext(this.dig.Main.pldispbuf || '', 108, 0, 2);
     this.dig.Drawing.outtext(' NEW HIGH SCORE ', 64, 40, 2);
     this.dig.Drawing.outtext('ENTER YOUR', 100, 70, 3);
     this.dig.Drawing.outtext(' INITIALS', 100, 90, 3);
-    this._renderInitials();
     this.scoreinit[0] = '...';
-    this.dig.Sound.killsound();
     this.gotinitflag = false;
-    // Entry progress, driven by Digger's 'initials' state.
-    this.dig._initPos = 0;
-    this.dig._initChars = [' ', ' ', ' '];
+    this.dig.Sound.killsound();
+    this._renderInitials();
   }
 
   // Draw the three slots, underlining the one being edited.
@@ -5812,15 +5814,17 @@ class Scores {
 
   /** Feed one typed character into the initials entry. Returns true when done. */
   typeInitial(code) {
-    const ascii = this.dig.Input.getasciikey(code);
-    if (ascii === 0) return false;
-    // Backspace (8) removes the previous letter.
-    if (ascii === 8 && this.dig._initPos > 0) {
-      this.dig._initPos--;
-      this.dig._initChars[this.dig._initPos] = ' ';
-      this._renderInitials();
+    // Backspace (8) must be handled before getasciikey(), which rejects it.
+    if (code === 8) {
+      if (this.dig._initPos > 0) {
+        this.dig._initPos--;
+        this.dig._initChars[this.dig._initPos] = ' ';
+        this._renderInitials();
+      }
       return false;
     }
+    const ascii = this.dig.Input.getasciikey(code);
+    if (ascii === 0) return false;
     const ch = String.fromCharCode(ascii).toUpperCase();
     this.dig._initChars[this.dig._initPos] = ch;
     this.dig._initPos++;
