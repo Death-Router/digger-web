@@ -136,10 +136,14 @@ export class Scores {
     const pos = this.dig._initPos || 0;
     const chars = this.dig._initChars || [' ', ' ', ' '];
     for (let i = 0; i < 3; i++) {
-      const ch = chars[i] === ' ' ? '_' : chars[i];
+      const filled = chars[i] && chars[i] !== ' ';
+      // The active, still-empty slot shows an underscore cursor; a filled slot
+      // shows its letter; the rest stay blank.
+      let ch;
+      if (filled) ch = chars[i];
+      else if (i === pos) ch = '_';
+      else ch = ' ';
       this.dig.Pc.gwrite(128 + i * 24, 130, ch, 3);
-      // underline the active slot
-      this.dig.Pc.gwrite(128 + i * 24, 130, i === pos ? '_' : ' ', 3);
     }
   }
 
