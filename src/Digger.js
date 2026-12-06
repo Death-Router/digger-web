@@ -510,6 +510,16 @@ export class Digger {
         }
         break;
       case 'initials':
+        // The first frame only arms the prompt: whatever is still queued in the
+        // input buffer (the key that started the game, or the last key pressed
+        // while dying) must not be swallowed as the first initial.
+        if (!this.Scores._initialsArmed) {
+          this.Scores._initialsArmed = true;
+          this.Input.keypressed = 0;
+          this.Input.akeypressed = 0;
+          this.newframe();
+          break;
+        }
         // High-score entry: consume one key press per frame so the three
         // initials are typed one at a time.
         if (this.Input.keypressed !== 0) {

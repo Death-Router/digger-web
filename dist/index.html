@@ -6253,6 +6253,7 @@ class Main {
       // The game is over. If the score earned a place in the table, wait for
       // the player to type their initials before returning to the title.
       if (d.Scores.isHighScore && d.Scores.isHighScore()) {
+        d.Scores._initialsArmed = false;
         d._state = 'initials';
       } else {
         d._state = 'gameover';
@@ -6808,6 +6809,16 @@ class Digger {
         }
         break;
       case 'initials':
+        // The first frame only arms the prompt: whatever is still queued in the
+        // input buffer (the key that started the game, or the last key pressed
+        // while dying) must not be swallowed as the first initial.
+        if (!this.Scores._initialsArmed) {
+          this.Scores._initialsArmed = true;
+          this.Input.keypressed = 0;
+          this.Input.akeypressed = 0;
+          this.newframe();
+          break;
+        }
         // High-score entry: consume one key press per frame so the three
         // initials are typed one at a time.
         if (this.Input.keypressed !== 0) {
@@ -6915,8 +6926,9 @@ function keyToInternal(key) {
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const k = e.key;
-  // Palette cycling is a local shortcut and does not reach the game.
-  if (k === 'c' || k === 'C') {
+  // Palette cycling is a local shortcut and does not reach the game — except
+  // during high-score entry, where "C" is a perfectly good initial.
+  if ((k === 'c' || k === 'C') && game._state !== 'initials') {
     cyclePalette(1);
     e.preventDefault();
     return;

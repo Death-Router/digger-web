@@ -71,8 +71,9 @@ function keyToInternal(key) {
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const k = e.key;
-  // Palette cycling is a local shortcut and does not reach the game.
-  if (k === 'c' || k === 'C') {
+  // Palette cycling is a local shortcut and does not reach the game — except
+  // during high-score entry, where "C" is a perfectly good initial.
+  if ((k === 'c' || k === 'C') && game._state !== 'initials') {
     cyclePalette(1);
     e.preventDefault();
     return;
