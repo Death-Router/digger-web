@@ -95,8 +95,8 @@ export class Scores {
       this.dig.Drawing.outtext(this.dig.Main.pldispbuf, 108, 0, 2);
       this.dig.Drawing.outtext(' NEW HIGH SCORE ', 64, 40, 2);
       this.getinitials();
-      this.shufflehigh();
-      this.saveHighscores();
+      // The high-score entry is completed later, by the 'initials' state in
+      // Digger.tick(), because it needs to wait for key presses.
     } else {
       this.dig.Main.cleartopline();
       this.dig.Drawing.outtext('GAME OVER', 104, 0, 3);
@@ -109,31 +109,68 @@ export class Scores {
     }
   }
 
-  flashywait(n) {
-    // Non-blocking in our model is complex; keep a tiny busy-ish return.
-    return;
+  /** True when the finished game earned a place in the table. */
+  isHighScore() {
+    return this.scoret > this.scorehigh[11];
   }
 
-  getinitial(x, y) {
-    // We collect initials asynchronously; the main loop will call this with
-    // keypressed already set. For simplicity, loop is handled by getinitials.
-    this.dig.Pc.gwrite(x, y, '_', 3);
-    return this.dig.Input.keypressed;
-  }
-
+  // Draw the initial-entry prompt and arm the asynchronous entry state.
   getinitials() {
+    this.dig.Pc.gclear();
+    this.drawscores();
+    this.dig.Drawing.outtext(this.dig.Main.pldispbuf || '', 108, 0, 2);
+    this.dig.Drawing.outtext(' NEW HIGH SCORE ', 64, 40, 2);
     this.dig.Drawing.outtext('ENTER YOUR', 100, 70, 3);
     this.dig.Drawing.outtext(' INITIALS', 100, 90, 3);
-    this.dig.Drawing.outtext('_ _ _', 128, 130, 3);
+    this._renderInitials();
     this.scoreinit[0] = '...';
     this.dig.Sound.killsound();
     this.gotinitflag = false;
-    // Present a prompt via a shared "awaitInitials" mechanism handled by the
-    // HTML driver. The main loop will fill scoreinit[0] later.
-    this.dig._awaitInitials = (i) => {
-      this.dig.Drawing.outtext('_ _ _', 128, 130, 3);
-      this.dig.Drawing.outtext('_', 128 + i * 24, 130, 3);
-    };
+    // Entry progress, driven by Digger's 'initials' state.
+    this.dig._initPos = 0;
+    this.dig._initChars = [' ', ' ', ' '];
+  }
+
+  // Draw the three slots, underlining the one being edited.
+  _renderInitials() {
+    const pos = this.dig._initPos || 0;
+    const chars = this.dig._initChars || [' ', ' ', ' '];
+    for (let i = 0; i < 3; i++) {
+      const ch = chars[i] === ' ' ? '_' : chars[i];
+      this.dig.Pc.gwrite(128 + i * 24, 130, ch, 3);
+      // underline the active slot
+      this.dig.Pc.gwrite(128 + i * 24, 130, i === pos ? '_' : ' ', 3);
+    }
+  }
+
+  /** Feed one typed character into the initials entry. Returns true when done. */
+  typeInitial(code) {
+    const ascii = this.dig.Input.getasciikey(code);
+    if (ascii === 0) return false;
+    // Backspace (8) removes the previous letter.
+    if (ascii === 8 && this.dig._initPos > 0) {
+      this.dig._initPos--;
+      this.dig._initChars[this.dig._initPos] = ' ';
+      this._renderInitials();
+      return false;
+    }
+    const ch = String.fromCharCode(ascii).toUpperCase();
+    this.dig._initChars[this.dig._initPos] = ch;
+    this.dig._initPos++;
+    this._renderInitials();
+    if (this.dig._initPos >= 3) {
+      this.finishInitials();
+      return true;
+    }
+    return false;
+  }
+
+  /** Commit the entered initials into the table. */
+  finishInitials() {
+    this.scoreinit[0] = this.dig._initChars.join('').replace(/ /g, '.');
+    this.shufflehigh();
+    this.saveHighscores();
+    this.gotinitflag = true;
   }
 
   initscores() { this.addscore(0); }

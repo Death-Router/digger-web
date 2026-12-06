@@ -318,8 +318,14 @@ export class Main {
       this.initlevel();
     }
     if (g.lives === 0 && !d.Input.escape) {
-      d._state = 'gameover';
-      d._gameoverTimer = 0;
+      // The game is over. If the score earned a place in the table, wait for
+      // the player to type their initials before returning to the title.
+      if (d.Scores.isHighScore && d.Scores.isHighScore()) {
+        d._state = 'initials';
+      } else {
+        d._state = 'gameover';
+        d._gameoverTimer = 0;
+      }
       return;
     }
     if (d.Input.escape) {

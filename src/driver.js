@@ -82,6 +82,9 @@ window.addEventListener('keydown', (e) => {
     if (game._state === 'title' || game._state === 'gameover') {
       game.Input.akeypressed = 32;
       game.Input.keypressed = 32;
+    } else if (game._state === 'initials') {
+      // High-score entry: a space counts as a character like any other.
+      game.Input.keypressed = 32;
     } else {
       game.Input.processkey(0x3b);
       game.Input.keypressed = game.Input.keypressed || 0x3b;
@@ -93,6 +96,17 @@ window.addEventListener('keydown', (e) => {
     game.Input.processkey(27);
     game.Input.akeypressed = 27;
     game.Input.keypressed = 27;
+    e.preventDefault();
+    return;
+  }
+  // High-score entry: pass single printable characters and Backspace straight
+  // through, so they are not swallowed by the movement map.
+  if (game._state === 'initials') {
+    if (k === 'Backspace') {
+      game.Input.keypressed = 8;
+    } else if (k.length === 1) {
+      game.Input.keypressed = k.charCodeAt(0) & 0x7f;
+    }
     e.preventDefault();
     return;
   }
@@ -128,6 +142,11 @@ window.addEventListener('keyup', (e) => {
   // On the title/gameover screen key releases must not overwrite the
   // "start" key that was queued on keydown.
   if (game._state === 'title' || game._state === 'gameover') {
+    e.preventDefault();
+    return;
+  }
+  // During high-score entry only keydown matters; ignore releases.
+  if (game._state === 'initials') {
     e.preventDefault();
     return;
   }

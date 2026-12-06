@@ -509,6 +509,25 @@ export class Digger {
           this._state = 'play';
         }
         break;
+      case 'initials':
+        // High-score entry: consume one key press per frame so the three
+        // initials are typed one at a time.
+        if (this.Input.keypressed !== 0) {
+          const code = this.Input.keypressed & 0x7f;
+          this.Input.keypressed = 0;
+          this.Input.akeypressed = 0;
+          const done = this.Scores.typeInitial(code);
+          this.newframe();
+          if (done) {
+            // Entry complete: show the updated table, then go to the title.
+            this.Pc.gclear();
+            this.Scores.showtable();
+            this.newframe();
+            this._state = 'gameover';
+            this._gameoverTimer = 0;
+          }
+        }
+        break;
       case 'gameover':
         // return to title after a moment (high-score entry already done)
         if (this._gameoverTimer === undefined) this._gameoverTimer = 0;
