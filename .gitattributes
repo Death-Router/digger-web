@@ -1,0 +1,20 @@
+# Normalise line endings: source and data in LF, Windows scripts in CRLF.
+* text=auto eol=lf
+
+*.java   text eol=lf
+*.js     text eol=lf
+*.py     text eol=lf
+*.html   text eol=lf
+*.css    text eol=lf
+*.md     text eol=lf
+*.json   text eol=lf
+
+*.cmd    text eol=crlf
+*.ps1    text eol=crlf
+*.bat    text eol=crlf
+
+# Binary assets
+*.png    binary
+*.gif    binary
+*.jpg    binary
+*.ico    binary

@@ -1,0 +1,27 @@
+{
+  "name": "digger-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Digger (1983) ported to JavaScript — a single-file HTML5 game",
+  "keywords": [
+    "digger",
+    "game",
+    "canvas",
+    "retro",
+    "arcade",
+    "cga"
+  ],
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "build": "python tools/build.py",
+    "dev": "python tools/dev-server.py",
+    "regenerate": "python tools/extract_data.py && python tools/extract_music.py",
+    "postbuild": "node -e \"process.exit(require('fs').existsSync('dist/index.html')?0:1)\""
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "files": [
+    "dist/"
+  ]
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Digger — web remaster of the 1983 classic</title>
+<meta name="description" content="Digger (Windmill Software, 1983) ported to JavaScript. Dig tunnels, collect emeralds, dodge the Nobbins — in your browser.">
+<meta name="theme-color" content="#05060a">
+<meta property="og:title" content="Digger — web remaster of the 1983 classic">
+<meta property="og:description" content="The classic 1983 arcade game, faithfully ported to JavaScript and playable in the browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000000'/%3E%3Crect x='2' y='2' width='12' height='3' fill='%23DE7F04'/%3E%3Crect x='2' y='7' width='7' height='3' fill='%23DE7F04'/%3E%3Crect x='7' y='12' width='7' height='2' fill='%2307DE05'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #05060a;
+    height: 100%;
+    width: 100%;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    color: #d7dae0;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* The wrap is sized from the viewport, NOT from its content, so the
+     aspect-locked stage can never be starved by the toolbar width. */
+  #wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    /* room for the toolbar/hint below the stage */
+    width: min(100vw, calc((100vh - 170px) * 1.6));
+    max-width: 1600px;
+    padding: 8px;
+  }
+  #stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 320 / 200;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(80, 120, 255, 0.15), 0 6px 30px rgba(0,0,0,0.6);
+    background: #000;
+    flex: 0 0 auto;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* smooth (vector-ish) upscale of the 320x200 framebuffer */
+    image-rendering: auto;
+  }
+
+  /* ---- control bar ---- */
+  #toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+  #toolbar button {
+    background: #151a24;
+    color: #d7dae0;
+    border: 1px solid #2a3342;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+    line-height: 1;
+  }
+  #toolbar button:hover { background: #1f2836; }
+  #toolbar button:active { transform: scale(0.96); }
+  #toolbar button svg { width: 18px; height: 18px; display: block; }
+
+  #toolbar .group {
+    display: flex; align-items: center; gap: 8px;
+    background: #0f131b; border: 1px solid #232c3a; border-radius: 7px; padding: 6px 10px;
+  }
+  #toolbar label { font-size: 12px; color: #8b95a5; white-space: nowrap; }
+  #toolbar input[type=range] {
+    width: 90px; accent-color: #4f7cff; cursor: pointer;
+  }
+  #toolbar .val { font-size: 12px; color: #b8c1d0; min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ---- help / settings panels ---- */
+  .panel {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(10, 13, 20, 0.92);
+    border: 1px solid #2a3342;
+    border-radius: 10px;
+    padding: 20px 24px;
+    max-width: 88%;
+    z-index: 10;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: left;
+  }
+  .panel h3 { margin: 0 0 10px; font-size: 16px; color: #fff; }
+  .panel kbd {
+    background: #1a2230; border: 1px solid #3a4658; border-radius: 4px;
+    padding: 1px 6px; font-family: ui-monospace, monospace; font-size: 12px;
+  }
+  .panel .close {
+    position: absolute; top: 8px; right: 10px;
+    background: none; border: none; color: #94a0b5; font-size: 18px; cursor: pointer;
+  }
+  #hint {
+    font-size: 12px; color: #68727f; margin-top: 2px;
+  }
+  @media (max-width: 640px) {
+    #toolbar label { display: none; }
+    #toolbar input[type=range] { width: 70px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="screen" width="320" height="200"></canvas>
+
+    <div id="help-panel" class="panel">
+      <button class="close" onclick="this.parentNode.style.display='none'">✕</button>
+      <h3>How to play Digger</h3>
+      <p>
+        Dig through the tunnels and collect all <b>emeralds</b> to clear the level.
+        Avoid the monsters <b>Nobbin</b> and <b>Hobbin</b> — or shoot them with fire.
+      </p>
+      <p>
+        Drop <b>gold bags</b> to crush monsters, and grab the <b>bonus</b> before it vanishes.
+        Eating monsters during <b>bonus mode</b> scores big points.
+      </p>
+      <p><b>Move:</b> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or classic <kbd>K</kbd><kbd>M</kbd><kbd>H</kbd><kbd>P</kbd><br>
+      <b>Fire:</b> <kbd>Space</kbd> / <kbd>;</kbd> / <kbd>F</kbd></p>
+      <p><b>Start:</b> any key &nbsp;·&nbsp; <b>1/2 players:</b> <kbd>Esc</kbd> &nbsp;·&nbsp; <b>Pause:</b> ⏸ button</p>
+    </div>
+
+    <div id="settings-panel" class="panel">
+      <button class="close" onclick="this.parentNode.style.display='none'">✕</button>
+      <h3>Settings</h3>
+      <p>Use the sliders in the toolbar below to adjust speed and volume.</p>
+    </div>
+  </div>
+
+  <div id="toolbar">
+    <div class="group">
+      <label>Speed</label>
+      <input type="range" id="speed" min="0.25" max="3" step="0.05" value="1">
+      <span class="val" id="speed-val">1.0x</span>
+    </div>
+    <div class="group">
+      <label>Music</label>
+      <input type="range" id="vol-music" min="0" max="1" step="0.01" value="0.35">
+      <button id="btn-music" title="Toggle music">🎵</button>
+    </div>
+    <div class="group">
+      <label>SFX</label>
+      <input type="range" id="vol-sfx" min="0" max="1" step="0.01" value="0.8">
+    </div>
+    <div class="group">
+      <label>Colors</label>
+      <button id="btn-pal" title="Cycle palette (C)">🎨 <span id="pal-name">Blue</span></button>
+    </div>
+    <div class="group">
+      <button id="btn-mute" title="Mute/unmute">🔊</button>
+    </div>
+    <div class="group">
+      <button id="btn-pause" title="Pause">⏸</button>
+      <button id="btn-restart" title="Restart">↺</button>
+      <button id="btn-help" title="Help">?</button>
+    </div>
+  </div>
+  <div id="hint">Digger © 1983 Windmill Software — remastered web port. Press any key to start. &nbsp;·&nbsp; <kbd>C</kbd> cycles colour scheme.</div>
+</div>
+
+<script type="module">
+/* driver is bundled here by build.py */
+</script>
+</body>
+</html>

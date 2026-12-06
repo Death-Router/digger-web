@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digger — dev</title>
+<link rel="stylesheet" href="dev.css">
+</head>
+<body>
+<div id="dev-note">dev build (unbundled ES modules) — run <code>python tools/build.py</code> for the production file</div>
+<!-- Same markup as tools/index.template.html; kept in sync manually. -->
+<div id="wrap">
+  <div id="stage">
+    <canvas id="screen" width="320" height="200"></canvas>
+    <div id="help-panel" class="panel">
+      <button class="close" onclick="this.parentNode.style.display='none'">✕</button>
+      <h3>How to play Digger</h3>
+      <p>Dig through the tunnels and collect all <b>emeralds</b> to clear the level. Avoid the monsters <b>Nobbin</b> and <b>Hobbin</b> — or shoot them with fire.</p>
+      <p>Drop <b>gold bags</b> to crush monsters, and grab the <b>bonus</b> before it vanishes. Eating monsters during <b>bonus mode</b> scores big points.</p>
+      <p><b>Move:</b> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or classic <kbd>K</kbd><kbd>M</kbd><kbd>H</kbd><kbd>P</kbd><br>
+      <b>Fire:</b> <kbd>Space</kbd> / <kbd>;</kbd> / <kbd>F</kbd></p>
+      <p><b>Start:</b> any key &nbsp;·&nbsp; <b>1/2 players:</b> <kbd>Esc</kbd> &nbsp;·&nbsp; <b>Pause:</b> ⏸ button</p>
+    </div>
+  </div>
+  <div id="toolbar">
+    <div class="group">
+      <label>Speed</label>
+      <input type="range" id="speed" min="0.25" max="3" step="0.05" value="1">
+      <span class="val" id="speed-val">1.0x</span>
+    </div>
+    <div class="group">
+      <label>Music</label>
+      <input type="range" id="vol-music" min="0" max="1" step="0.01" value="0.35">
+      <button id="btn-music" title="Toggle music">🎵</button>
+    </div>
+    <div class="group">
+      <label>SFX</label>
+      <input type="range" id="vol-sfx" min="0" max="1" step="0.01" value="0.8">
+    </div>
+    <div class="group">
+      <label>Colors</label>
+      <button id="btn-pal" title="Cycle palette (C)">🎨 <span id="pal-name">Blue</span></button>
+    </div>
+    <div class="group">
+      <button id="btn-mute" title="Mute/unmute">🔊</button>
+    </div>
+    <div class="group">
+      <button id="btn-pause" title="Pause">⏸</button>
+      <button id="btn-restart" title="Restart">↺</button>
+      <button id="btn-help" title="Help">?</button>
+    </div>
+  </div>
+  <div id="hint">Digger © 1983 Windmill Software — remastered web port. Press any key to start.</div>
+</div>
+<script type="module" src="./driver.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+Digger — web remaster
+Copyright (C) 2026 the Digger web port contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program. If not, see <https://www.gnu.org/licenses/>.
+
+---------------------------------------------------------------------------
+Third-party material
+---------------------------------------------------------------------------
+
+Original game
+    Digger, © 1983 Windmill Software Inc. (Rob Sleath). The sprites, fonts,
+    level layouts and the title screen contained in src/gfxdata.js are
+    reproduced from the original game and remain the property of Windmill
+    Software Inc.
+
+Java port used as the reference
+    "The Digger Remastered" by Andrew Jenner (1998), with graphics work by
+    Marek Futrega / MAF. Distributed under the GNU General Public License v2
+    or later. The game logic in src/*.js is a line-by-line port of that code
+    and is therefore also distributed under the GPL.
+
+    The Java sources are kept unmodified under vendor/ for reproducibility.
+
+Music
+    * "Popcorn" — Gershon Kingsley (1969). The melody used here is the version
+      of the original 1983 game.
+    * "William Tell Overture" — Gioacchino Rossini (1829).
+    * "Piano Sonata No. 2, Op. 35 (Marche funèbre)" — Frédéric Chopin (1839).
+
+    These works are in the public domain with respect to the original
+    composers. The note sequences were recovered from the commented-out
+    arrays in vendor/Sound.java.
+
+No affiliation
+    This project is a non-commercial tribute and is not affiliated with or
+    endorsed by Windmill Software Inc. or any of the original authors.
