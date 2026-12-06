@@ -1,18 +1,21 @@
 // driver.js — bootstrap the game, wire keyboard/gamepad, modern UI overlay,
-// smooth-render canvas scaling, and settings persistence.
+// Full HD 1920x1080 32-bit RGBA canvas rendering, and settings persistence.
+
+import { Digger } from './Digger.js';
+import { HD_WIDTH, HD_HEIGHT } from './RendererHD.js';
 
 const canvas = document.getElementById('screen');
+canvas.width = HD_WIDTH;
+canvas.height = HD_HEIGHT;
 const ctx = canvas.getContext('2d');
-const imageData = ctx.createImageData(320, 200);
 
 const game = new Digger();
 // Expose for debugging / automated checks.
 window.__diggerGame = game;
 
-// Blit framebuffer into the 320x200 backing canvas.
+// Render Full HD 1920x1080 32-bit RGBA scene onto the backing canvas.
 game._blit = () => {
-  game.Pc.blit(imageData);
-  ctx.putImageData(imageData, 0, 0);
+  game.Pc.renderHD(ctx);
 };
 
 // ---- settings ----

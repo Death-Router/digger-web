@@ -2,9 +2,11 @@
 
 A faithful JavaScript port of **Digger**, the 1983 arcade game by Windmill
 Software Inc. The original was written for the IBM PC with CGA graphics; this
-version runs in any modern browser, keeps the original game logic and sprites
-pixel-for-pixel, and adds a few conveniences (smooth scaling, gamepad support,
-speed and volume controls, persistent high scores).
+version runs in any modern browser, keeps the original 1:1 game logic, timing,
+and collision rules intact, and renders the game in **Full HD (1920×1080, 16:9)
+32-bit RGBA color** with procedural soil strata, 3D beveled tunnels, faceted
+emeralds, and shaded vector sprites, plus gamepad support, speed and volume
+controls, and persistent high scores.
 
 ![Gameplay](docs/screenshot.png)
 
@@ -53,7 +55,8 @@ the digger hunts the monsters.
 src/                  ES modules — the game itself
   Digger.js           game state machine (port of Digger.java)
   Main.js             level/life flow, high-level loop (Main.java)
-  Pc.js               framebuffer, palettes, low-level blitting (Pc.java)
+  Pc.js               framebuffer, palettes, HD layer state (Pc.java)
+  RendererHD.js       Full HD 1920x1080 32-bit RGBA procedural & vector renderer
   Sprite.js           sprite movement and collision (Sprite.java)
   Drawing.js          blitting of the field and sprites (Drawing.java)
   Bags.js             gold bags (Bags.java)
@@ -122,27 +125,32 @@ Nothing else is required — no environment variables, no backend, no runtime.
 
 ## Notes on fidelity
 
-The port is deliberately close to the original:
+The game is deliberately faithful to the original; only the presentation is new.
 
-* **Sprites and fonts** are extracted byte-for-byte from
-  `vendor/cgagrafx.java` and `vendor/alpha.java` by `tools/extract_data.py`.
 * **The game logic** follows the Java port of Andrew Jenner (which itself was
   reverse-engineered from the 1983 binary) statement by statement, including
-  the odd bits: the 15 Hz tick rate, the `monai` time penalties, the
-  monster-extra-step `randno` rule, and the bonus-mode scoring quirk where
-  monsters eaten during bonus mode do not count towards clearing the level.
-* **The palettes** are the real CGA ones. The default "Orange" scheme
-  (`#DE7F04` wallpaper, `#DE0503` pattern, `#07DE05` emeralds) is the exact
-  in-game palette of the 1983 release; three more are available with `C`.
+  the odd bits: the 15 Hz tick rate, the field bit-mask that tracks eaten wall
+  segments, the `monai` time penalties, the monster-extra-step `randno` rule,
+  and the bonus-mode scoring quirk where monsters eaten during bonus mode do not
+  count towards clearing the level.
+* **The 320×200 logical grid** is unchanged. It is the single source of truth
+  for movement, collision and the fireball, and the HD renderer reads that state
+  rather than reimplementing it.
+* **Level layouts, wallpapers and fonts** come from
+  `vendor/cgagrafx.java` and `vendor/alpha.java` via `tools/extract_data.py`;
+  the renderer uses the extracted data (level plans, wallpaper tiles) to drive
+  its procedural textures.
+* **The palettes** keep the original CGA identities — Blue, Orange, Red, Cyan —
+  now expressed as full 32-bit colour themes.
 * **The music** is the original soundtrack: Gershon Kingsley's *Popcorn*
   during play, the finale of Rossini's *William Tell* overture in bonus mode,
   and Chopin's *Funeral March* when the digger dies. The tunes were recovered
   from the commented-out arrays in `vendor/Sound.java`.
 
-Two deliberate deviations from the original:
+Deliberate deviations from the original:
 
-* the display is scaled smoothly rather than with nearest-neighbour
-  upscaling, so it fills modern screens without hard pixel edges;
+* the scene is rendered in Full HD 1080p with procedural soil, shaded tunnels
+  and vector sprites instead of 4-colour CGA pixel art;
 * the game is paced by the browser timer instead of a 4.77 MHz CPU interrupt,
   with a speed slider to compensate (the original famously ran "too fast" on
   anything faster than an original IBM PC).

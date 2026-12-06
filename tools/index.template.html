@@ -34,15 +34,15 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    /* room for the toolbar/hint below the stage */
-    width: min(100vw, calc((100vh - 170px) * 1.6));
-    max-width: 1600px;
+    /* room for the toolbar/hint below the 16:9 Full HD stage */
+    width: min(100vw, calc((100vh - 150px) * (16 / 9)));
+    max-width: 1920px;
     padding: 8px;
   }
   #stage {
     position: relative;
     width: 100%;
-    aspect-ratio: 320 / 200;
+    aspect-ratio: 1920 / 1080;
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 0 40px rgba(80, 120, 255, 0.15), 0 6px 30px rgba(0,0,0,0.6);
@@ -128,7 +128,7 @@
 <body>
 <div id="wrap">
   <div id="stage">
-    <canvas id="screen" width="320" height="200"></canvas>
+    <canvas id="screen" width="1920" height="1080"></canvas>
 
     <div id="help-panel" class="panel">
       <button class="close" onclick="this.parentNode.style.display='none'">✕</button>

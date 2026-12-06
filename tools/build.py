@@ -27,7 +27,8 @@ OUTPUT = os.path.join(DIST, 'index.html')
 MODULE_ORDER = [
     'gfxdata.js',    # sprite/font/title data
     'melodies.js',   # original tunes
-    'Pc.js',         # framebuffer + palettes
+    'RendererHD.js', # Full HD 1920x1080 32-bit RGBA renderer
+    'Pc.js',         # framebuffer + palettes + HD layer state
     'Sprite.js',
     'Drawing.js',
     'Input.js',
