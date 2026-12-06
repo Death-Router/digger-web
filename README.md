@@ -99,13 +99,16 @@ extraction itself.
 ### Working on the game modules
 
 `dist/index.html` is a bundle of the modules in `src/`. If you prefer to work
-with the ES modules directly, serve the repository root over HTTP (ES modules
-do not load from `file://`) and open `src/index.html`-style development page —
-see `tools/dev-server.py`:
+with the ES modules directly (better stack traces, no rebuild step), start the
+development server:
 
 ```bash
 python tools/dev-server.py      # http://localhost:8000/
 ```
+
+It serves the repository root and opens `src/index.dev.html`, which loads
+`src/driver.js` as a real ES module. ES modules cannot be loaded from
+`file://`, so this server is required for that mode.
 
 ## Deployment
 
